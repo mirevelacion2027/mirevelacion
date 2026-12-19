@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Niño o Niña? | Revelación de Género</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sage: {
+                            light: '#EBF0E8',
+                            DEFAULT: '#8FA98A',
+                            dark: '#4A6347',
+                        },
+                        cream: '#FAF6F0',
+                        sand: '#EFE5D5',
+                        gold: '#C9A96E',
+                        teamBoy: '#90C2E7',
+                        teamGirl: '#F4B6C2',
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        cute: ['"Fredoka"', 'sans-serif'],
+                        body: ['"Quicksand"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4EFE6;
+            color: #3E4A3D;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Capa de fondo ilustrada de animalitos de la selva (SVG embebido confiable para GitHub Pages) */
+        .jungle-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            background: linear-gradient(180deg, #E8F0E5 0%, #FAF6F0 45%, #EFE5D5 100%);
+        }
+
+        .jungle-bg svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Animación suave flotante */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: float 5s ease-in-out 1.5s infinite;
+        }
+
+        /* Tarjetas con estilo vidrio esmerilado suave (glassmorphism) */
+        .safari-card {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 12px 36px -12px rgba(74, 99, 71, 0.16);
+        }
+
+        /* Botones Team */
+        .btn-boy {
+            background: linear-gradient(135deg, #B3D4EC 0%, #86B7DE 100%);
+            box-shadow: 0 6px 20px -5px rgba(134, 183, 222, 0.6);
+        }
+        .btn-girl {
+            background: linear-gradient(135deg, #F9C6D0 0%, #EE9BAE 100%);
+            box-shadow: 0 6px 20px -5px rgba(238, 155, 174, 0.6);
+        }
+    </style>
+</head>
+<body class="relative antialiased selection:bg-sage selection:text-white">
+
+    <!-- Fondo ilustrado estilo acuarela con animalitos de la selva y follaje tropical -->
+    <div class="jungle-bg" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Filtros suaves tipo acuarela -->
+                <filter id="watercolor" x="-10%" y="-10%" width="120%" height="120%">
+                    <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                    <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                </filter>
+                <radialGradient id="sunGlow" cx="50%" cy="15%" r="55%">
+                    <stop offset="0%" stop-color="#FFF9EB" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#FAF6F0" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="sageLeaf1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#A8C0A2" stop-opacity="0.65"/>
+                    <stop offset="100%" stop-color="#5E7A59" stop-opacity="0.5"/>
+                </linearGradient>
+                <linearGradient id="sageLeaf2" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#C9DAC4" stop-opacity="0.6"/>
+                    <stop offset="100%" stop-color="#7B9675" stop-opacity="0.45"/>
+                </linearGradient>
+                <linearGradient id="sandHill" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#E7DBC8" stop-opacity="0.55"/>
+                    <stop offset="100%" stop-color="#D7C7AE" stop-opacity="0.45"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Luz cálida superior -->
+            <rect width="1440" height="900" fill="url(#sunGlow)"/>
+
+            <!-- Colinas suaves de la sabana/selva -->
+            <path d="M0,700 Q360,610 720,690 T1440,650 L1440,900 L0,900 Z" fill="#DDE6D8" opacity="0.7"/>
+            <path d="M0,760 Q420,690 880,755 T1440,720 L1440,900 L0,900 Z" fill="url(#sandHill)"/>
+
+            <!-- Hojas tropicales esquina superior izquierda -->
+            <g filter="url(#watercolor)">
+                <path d="M-40,-20 C80,10 180,90 220,240 C120,210 20,120 -40,-20 Z" fill="url(#sageLeaf1)"/>
+                <path d="M-30,60 C100,60 220,130 280,270 C160,250 40,170 -30,60 Z" fill="url(#sageLeaf2)"/>
+                <path d="M40,-40 C140,20 210,110 210,210 C130,170 60,70 40,-40 Z" fill="#8FA98A" opacity="0.4"/>
+            </g>
+
+            <!-- Hojas tropicales esquina superior derecha -->
+            <g filter="url(#watercolor)" transform="translate(1440, 0) scale(-1, 1)">
+                <path d="M-40,-20 C80,10 180,90 220,240 C120,210 20,120 -40,-20 Z" fill="url(#sageLeaf1)"/>
+                <path d="M-30,60 C100,60 220,130 280,270 C160,250 40,170 -30,60 Z" fill="url(#sageLeaf2)"/>
+                <path d="M40,-40 C140,20 210,110 210,210 C130,170 60,70 40,-40 Z" fill="#8FA98A" opacity="0.4"/>
+            </g>
+
+            <!-- Monito tierno colgado de una rama izquierda -->
+            <g transform="translate(135, 190) scale(0.85)" opacity="0.55">
+                <path d="M-150,-80 Q-40,-40 60,-60" stroke="#A68A68" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <!-- Cola -->
+                <path d="M25,10 C55,10 65,-25 45,-40" stroke="#B58B63" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <!-- Cuerpo -->
+                <ellipse cx="0" cy="35" rx="28" ry="34" fill="#B58B63"/>
+                <ellipse cx="0" cy="38" rx="18" ry="22" fill="#E9D5BE"/>
+                <!-- Cabeza y orejas -->
+                <circle cx="-28" cy="-12" r="12" fill="#B58B63"/>
+                <circle cx="-28" cy="-12" r="7" fill="#E9D5BE"/>
+                <circle cx="28" cy="-12" r="12" fill="#B58B63"/>
+                <circle cx="28" cy="-12" r="7" fill="#E9D5BE"/>
+                <circle cx="0" cy="-10" r="28" fill="#B58B63"/>
+                <ellipse cx="0" cy="-4" rx="20" ry="16" fill="#E9D5BE"/>
+                <!-- Ojos y sonrisa -->
+                <circle cx="-8" cy="-10" r="3" fill="#4A3F35"/>
+                <circle cx="8" cy="-10" r="3" fill="#4A3F35"/>
+                <path d="M-7,1 Q0,7 7,1" stroke="#4A3F35" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <!-- Brazos agarrando la rama -->
+                <path d="M-18,12 Q-28,-30 -15,-58" stroke="#B58B63" stroke-width="9" fill="none" stroke-linecap="round"/>
+                <path d="M18,12 Q28,-30 15,-58" stroke="#B58B63" stroke-width="9" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Jirafa tierna a la derecha -->
+            <g transform="translate(1240, 480) scale(1.05)" opacity="0.52">
+                <!-- Cuello y cuerpo -->
+                <path d="M-15,180 L-10,20 L25,20 L35,180 Z" fill="#E8C991"/>
+                <ellipse cx="60" cy="200" rx="68" ry="45" fill="#E8C991"/>
+                <!-- Patas -->
+                <rect x="10" y="230" width="14" height="90" rx="7" fill="#DFBE82"/>
+                <rect x="90" y="230" width="14" height="90" rx="7" fill="#DFBE82"/>
+                <!-- Manchas -->
+                <ellipse cx="4" cy="65" rx="8" ry="6" fill="#C49B63" opacity="0.7"/>
+                <ellipse cx="14" cy="110" rx="9" ry="7" fill="#C49B63" opacity="0.7"/>
+                <ellipse cx="48" cy="190" rx="12" ry="9" fill="#C49B63" opacity="0.7"/>
+                <ellipse cx="82" cy="210" rx="10" ry="8" fill="#C49B63" opacity="0.7"/>
+                <!-- Cabeza -->
+                <ellipse cx="0" cy="8" rx="34" ry="24" fill="#E8C991"/>
+                <ellipse cx="-16" cy="18" rx="16" ry="12" fill="#F6E5C8"/>
+                <!-- Orejas y cuernitos -->
+                <ellipse cx="26" cy="-6" rx="14" ry="7" transform="rotate(-20 26 -6)" fill="#E8C991"/>
+                <line x1="-8" y1="-12" x2="-12" y2="-32" stroke="#C49B63" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="-12" cy="-34" r="5" fill="#B58B63"/>
+                <line x1="8" y1="-12" x2="12" y2="-32" stroke="#C49B63" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="12" cy="-34" r="5" fill="#B58B63"/>
+                <!-- Ojo -->
+                <circle cx="-6" cy="4" r="3.5" fill="#4A3F35"/>
+            </g>
+
+            <!-- Elefantito tierno abajo a la izquierda -->
+            <g transform="translate(170, 690) scale(1.1)" opacity="0.55">
+                <!-- Cuerpo -->
+                <ellipse cx="0" cy="40" rx="68" ry="52" fill="#C2CDD3"/>
+                <!-- Patas -->
+                <rect x="-42" y="72" width="22" height="50" rx="10" fill="#B1BEC5"/>
+                <rect x="20" y="72" width="22" height="50" rx="10" fill="#B1BEC5"/>
+                <!-- Orejas -->
+                <ellipse cx="-48" cy="-12" rx="30" ry="38" fill="#B1BEC5"/>
+                <ellipse cx="-48" cy="-12" rx="20" ry="26" fill="#E8CFD5" opacity="0.7"/>
+                <ellipse cx="48" cy="-12" rx="30" ry="38" fill="#B1BEC5"/>
+                <ellipse cx="48" cy="-12" rx="20" ry="26" fill="#E8CFD5" opacity="0.7"/>
+                <!-- Cabeza -->
+                <circle cx="0" cy="-15" r="44" fill="#C2CDD3"/>
+                <!-- Trompita -->
+                <path d="M-8,-2 C-8,28 24,38 30,20" stroke="#C2CDD3" stroke-width="18" fill="none" stroke-linecap="round"/>
+                <!-- Ojos y mejillas -->
+                <circle cx="-14" cy="-18" r="3.5" fill="#4A555C"/>
+                <circle cx="14" cy="-18" r="3.5" fill="#4A555C"/>
+                <circle cx="-22" cy="-8" r="6" fill="#E8BFC8" opacity="0.6"/>
+                <circle cx="22" cy="-8" r="6" fill="#E8BFC8" opacity="0.6"/>
+            </g>
+
+            <!-- Leoncito tierno abajo a la derecha -->
+            <g transform="translate(1150, 725) scale(0.95)" opacity="0.55">
+                <!-- Melena -->
+                <circle cx="0" cy="-10" r="56" fill="#D9A86C"/>
+                <!-- Cuerpo -->
+                <ellipse cx="0" cy="52" rx="44" ry="36" fill="#EBC58E"/>
+                <!-- Patas -->
+                <ellipse cx="-22" cy="84" rx="15" ry="12" fill="#EBC58E"/>
+                <ellipse cx="22" cy="84" rx="15" ry="12" fill="#EBC58E"/>
+                <!-- Orejas y carita -->
+                <circle cx="-30" cy="-42" r="12" fill="#EBC58E"/>
+                <circle cx="30" cy="-42" r="12" fill="#EBC58E"/>
+                <circle cx="0" cy="-10" r="38" fill="#EBC58E"/>
+                <ellipse cx="0" cy="0" rx="16" ry="12" fill="#F8E7CD"/>
+                <!-- Nariz y ojos -->
+                <polygon points="-5,-3 5,-3 0,3" fill="#8C6239"/>
+                <circle cx="-12" cy="-14" r="3.5" fill="#4A3F35"/>
+                <circle cx="12" cy="-14" r="3.5" fill="#4A3F35"/>
+            </g>
+
+            <!-- Follaje inferior en esquinas -->
+            <g filter="url(#watercolor)">
+                <path d="M-20,920 C30,780 140,700 280,740 C200,820 110,880 -20,920 Z" fill="url(#sageLeaf1)"/>
+                <path d="M1460,920 C1400,770 1280,710 1150,760 C1230,835 1330,890 1460,920 Z" fill="url(#sageLeaf2)"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Contenedor Principal -->
+    <main class="relative z-10 max-w-2xl mx-auto px-4 py-8 sm:py-12 space-y-8">
+
+        <!-- HERO SECTION -->
+        <header class="safari-card rounded-[2.5rem] p-6 sm:p-10 text-center relative overflow-hidden">
+            <!-- Borde superior sutil degradado azul/rosa -->
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-teamBoy via-gold to-teamGirl"></div>
+
+            <!-- Animalitos de la selva superiores -->
+            <div class="flex justify-center items-center gap-3 sm:gap-5 text-4xl sm:text-5xl mb-4">
+                <span class="animate-float" title="León">🦁</span>
+                <span class="animate-float-delayed" title="Jirafa">🦒</span>
+                <span class="animate-float" title="Elefante">🐘</span>
+                <span class="animate-float-delayed" title="Monito">🐵</span>
+            </div>
+
+            <p class="text-sage-dark font-cute uppercase tracking-[0.2em] text-xs sm:text-sm font-semibold mb-2">
+                🌿 Una pequeña aventura está por comenzar 🌿
+            </p>
+
+            <h1 class="font-display text-4xl sm:text-6xl font-bold text-sage-dark leading-tight mb-3">
+                ¿<span class="text-[#5A9AD0]">Niño</span> o <span class="text-[#E07A94]">Niña</span>?
+            </h1>
+
+            <p class="font-cute text-lg sm:text-xl text-gold font-medium mb-6">
+                ¡Acompáñanos a nuestra Revelación de Género!
+            </p>
+
+            <!-- Cuenta Regresiva -->
+            <div class="bg-sage-light/70 rounded-3xl p-4 sm:p-5 border border-sage/20">
+                <p class="text-xs uppercase tracking-widest text-sage-dark font-bold mb-3">Falta muy poco para descubrirlo</p>
+                <div class="grid grid-cols-4 gap-2 sm:gap-4" id="countdown">
+                    <div class="bg-white rounded-2xl py-2.5 px-1 shadow-sm">
+                        <span id="days" class="block font-cute text-2xl sm:text-3xl font-bold text-sage-dark">00</span>
+                        <span class="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase">Días</span>
+                    </div>
+                    <div class="bg-white rounded-2xl py-2.5 px-1 shadow-sm">
+                        <span id="hours" class="block font-cute text-2xl sm:text-3xl font-bold text-sage-dark">00</span>
+                        <span class="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase">Horas</span>
+                    </div>
+                    <div class="bg-white rounded-2xl py-2.5 px-1 shadow-sm">
+                        <span id="minutes" class="block font-cute text-2xl sm:text-3xl font-bold text-sage-dark">00</span>
+                        <span class="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase">Min</span>
+                    </div>
+                    <div class="bg-white rounded-2xl py-2.5 px-1 shadow-sm">
+                        <span id="seconds" class="block font-cute text-2xl sm:text-3xl font-bold text-sage-dark">00</span>
+                        <span class="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase">Seg</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- DETALLES DEL EVENTO -->
+        <section class="safari-card rounded-[2rem] p-6 sm:p-8 text-center">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-sage-dark mb-6">Detalles del Evento</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <!-- Fecha -->
+                <div class="bg-cream rounded-2xl p-5 border border-sand flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-full bg-sage-light flex items-center justify-center text-2xl mb-3">
+                        📅
+                    </div>
+                    <span class="text-xs uppercase tracking-wider text-gold font-bold">Fecha</span>
+                    <p class="font-cute text-xl font-semibold text-sage-dark mt-1">27 de Febrero</p>
+                    <p class="text-sm text-gray-500 font-medium">2027</p>
+                </div>
+
+                <!-- Hora -->
+                <div class="bg-cream rounded-2xl p-5 border border-sand flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-full bg-sage-light flex items-center justify-center text-2xl mb-3">
+                        ⏰
+                    </div>
+                    <span class="text-xs uppercase tracking-wider text-gold font-bold">Hora</span>
+                    <p class="font-cute text-xl font-semibold text-sage-dark mt-1">4:00 P.M.</p>
+                    <p class="text-sm text-gray-500 font-medium">¡Te esperamos puntual!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN INTERACTIVA: ¿TEAM NIÑO O TEAM NIÑA? -->
+        <section class="safari-card rounded-[2rem] p-6 sm:p-8 text-center">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-sage-dark mb-6">¿Qué crees que será?</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button onclick="voteTeam('boy')" class="btn-boy text-white rounded-2xl py-4 px-6 font-cute text-xl font-bold transition transform hover:scale-[1.03] active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+                    <span class="text-2xl">🐘</span> Team Niño
+                </button>
+                <button onclick="voteTeam('girl')" class="btn-girl text-white rounded-2xl py-4 px-6 font-cute text-xl font-bold transition transform hover:scale-[1.03] active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+                    <span class="text-2xl">🦒</span> Team Niña
+                </button>
+            </div>
+
+            <!-- Mensaje de respuesta al votar -->
+            <div id="vote-feedback" class="hidden mt-5 p-4 rounded-2xl font-medium text-sm sm:text-base transition-all duration-300"></div>
+        </section>
+
+        <!-- UBICACIÓN Y MAPA -->
+        <section class="safari-card rounded-[2rem] p-6 sm:p-8 text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-sage-light flex items-center justify-center text-2xl mb-3">
+                📍
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-sage-dark mb-2">Ubicación</h2>
+            <p class="text-sm sm:text-base font-semibold text-gray-700 max-w-md mx-auto mb-5 leading-relaxed">
+                Rey Maxtla 375, Santo Domingo,<br>
+                Azcapotzalco, 02160 Ciudad de México, CDMX
+            </p>
+
+            <!-- Mapa interactivo embebido de Google Maps -->
+            <div class="rounded-2xl overflow-hidden shadow-md border-4 border-white mb-5 bg-sage-light aspect-video sm:aspect-[16/10]">
+                <iframe 
+                    title="Mapa de ubicación Rey Maxtla 375"
+                    class="w-full h-full border-0"
+                    loading="lazy" 
+                    allowfullscreen 
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="https://maps.google.com/maps?q=Rey+Maxtla+375,+Santo+Domingo,+Azcapotzalco,+02160+Ciudad+de+M%C3%A9xico,+CDMX&t=&z=16&ie=UTF8&iwloc=&output=embed">
+                </iframe>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <a href="https://www.google.com/maps/search/?api=1&query=Rey+Maxtla+375,+Santo+Domingo,+Azcapotzalco,+02160+Ciudad+de+M%C3%A9xico,+CDMX" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2 bg-sage-dark hover:bg-[#3A4F38] text-white font-cute font-medium py-3 px-6 rounded-full shadow-md transition transform hover:-translate-y-0.5">
+                    🗺️ Cómo llegar en Google Maps
+                </a>
+                <button onclick="copyAddress()" class="inline-flex items-center justify-center gap-2 bg-sand hover:bg-[#E5D7C0] text-sage-dark font-cute font-medium py-3 px-6 rounded-full transition cursor-pointer">
+                    📋 Copiar Dirección
+                </button>
+            </div>
+            <p id="copy-msg" class="text-xs text-sage-dark font-bold mt-2 hidden">¡Dirección copiada al portapapeles!</p>
+        </section>
+
+        <!-- SUGERENCIA DE REGALO -->
+        <section class="safari-card rounded-[2rem] p-6 sm:p-8 text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-sage-light flex items-center justify-center text-2xl mb-3">
+                🎁
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-sage-dark mb-2">Sugerencia de Regalo</h2>
+            <p class="text-sm sm:text-base text-gray-600 mb-6">
+                ¡Tu cariño es lo más importante! Si deseas traer un detalle, puedes elegir según tu equipo:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Team Niña -->
+                <div class="bg-[#FCE4EC]/70 border-2 border-teamGirl/60 rounded-2xl p-5 flex flex-col items-center shadow-sm transition transform hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-full bg-white flex items-center justify-center text-3xl shadow-sm mb-3">
+                        🧻
+                    </div>
+                    <span class="text-xs uppercase tracking-wider text-[#C2185B] font-bold bg-white px-3 py-1 rounded-full shadow-sm mb-2">
+                        💖 Team Niña
+                    </span>
+                    <p class="font-cute text-xl font-bold text-sage-dark">Toallitas Huggies</p>
+                    <p class="text-xs text-gray-600 mt-1">¡Ideales para su piel!</p>
+                </div>
+
+                <!-- Team Niño -->
+                <div class="bg-[#E3F2FD]/70 border-2 border-teamBoy/60 rounded-2xl p-5 flex flex-col items-center shadow-sm transition transform hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-full bg-white flex items-center justify-center text-3xl shadow-sm mb-3">
+                        🧷
+                    </div>
+                    <span class="text-xs uppercase tracking-wider text-[#2B6CB0] font-bold bg-white px-3 py-1 rounded-full shadow-sm mb-2">
+                        💙 Team Niño
+                    </span>
+                    <p class="font-cute text-xl font-bold text-sage-dark">Pañales Huggies</p>
+                    <p class="text-xs text-gray-600 mt-1">¡De cualquier etapa!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONFIRMAR ASISTENCIA (RSVP) -->
+        <section class="safari-card rounded-[2rem] p-6 sm:p-8 text-center">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-sage-dark mb-2">Confirmar Asistencia</h2>
+            <p class="text-sm sm:text-base text-gray-600 mb-6">
+                Tu presencia es nuestro mejor regalo. Elige tu equipo y confírmanos por WhatsApp:
+            </p>
+
+            <form id="rsvp-form" class="space-y-4 text-left max-w-md mx-auto">
+                <div>
+                    <label for="guest-team" class="block text-xs font-bold uppercase tracking-wider text-sage-dark mb-1 text-center">Tu equipo</label>
+                    <select id="guest-team" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/30 focus:outline-none focus:ring-2 focus:ring-sage text-gray-800 font-medium text-center">
+                        <option value="Team Niño 💙">Team Niño 💙</option>
+                        <option value="Team Niña 💖">Team Niña 💖</option>
+                    </select>
+                </div>
+
+                <button type="submit" 
+                        class="w-full mt-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-cute text-lg font-semibold py-3.5 px-6 rounded-full shadow-lg transition transform hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Confirmar por WhatsApp</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center py-6 text-sm text-sage-dark/80 font-medium">
+            <div class="text-2xl mb-2 tracking-widest">🌿 🦁 🐘 🦒 🐵 🌿</div>
+            <p>Con mucho cariño, te esperamos este 27 de febrero.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- 1. CUENTA REGRESIVA ---
+        // Fecha objetivo: 27 de febrero de 2027 a las 16:00:00 (Hora CDMX)
+        const targetDate = new Date('February 27, 2027 16:00:00 GMT-0600').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance <= 0) {
+                document.getElementById('countdown').innerHTML = 
+                    '<div class="col-span-4 py-3 font-cute text-xl text-sage-dark">🎉 ¡Hoy es el gran día! 🎉</div>';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // --- 2. VOTACIÓN INTERACTIVA CON CONFETI ---
+        function voteTeam(team) {
+            const feedback = document.getElementById('vote-feedback');
+            const teamSelect = document.getElementById('guest-team');
+            feedback.classList.remove('hidden', 'bg-[#E3F2FD]', 'text-[#2B6CB0]', 'bg-[#FCE4EC]', 'text-[#C2185B]');
+
+            if (team === 'boy') {
+                feedback.innerHTML = '💙 ¡Qué emoción! Te uniste al <strong>Team Niño</strong> 🐘 ¡Pronto sabremos si tienes razón!';
+                feedback.classList.add('bg-[#E3F2FD]', 'text-[#2B6CB0]');
+                teamSelect.value = 'Team Niño 💙';
+
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#90C2E7', '#5A9AD0', '#FFFFFF', '#C9A96E']
+                });
+            } else {
+                feedback.innerHTML = '💖 ¡Qué emoción! Te uniste al <strong>Team Niña</strong> 🦒 ¡Pronto sabremos si tienes razón!';
+                feedback.classList.add('bg-[#FCE4EC]', 'text-[#C2185B]');
+                teamSelect.value = 'Team Niña 💖';
+
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#F4B6C2', '#E07A94', '#FFFFFF', '#C9A96E']
+                });
+            }
+        }
+
+        // --- 3. COPIAR DIRECCIÓN ---
+        function copyAddress() {
+            const address = "Rey Maxtla 375, Santo Domingo, Azcapotzalco, 02160 Ciudad de México, CDMX";
+            const tempInput = document.createElement("textarea");
+            tempInput.value = address;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                const msg = document.getElementById('copy-msg');
+                msg.classList.remove('hidden');
+                setTimeout(() => msg.classList.add('hidden'), 3000);
+            } catch (err) {
+                console.error("No se pudo copiar la dirección", err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // --- 4. CONFIRMAR ASISTENCIA POR WHATSAPP ---
+        document.getElementById('rsvp-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const team = document.getElementById('guest-team').value;
+
+            const message = `¡Hola! Confirmo mi asistencia a la Revelación de Género 🌿\n\n*Mi equipo:* ${team}\n\n¡Nos vemos el 27 de febrero a las 4:00 P.M.!`;
+            const whatsappUrl = `https://wa.me/+525632751378?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        });
+    </script>
+</body>
+</html>
